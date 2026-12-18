@@ -1,5 +1,7 @@
 // Ember Duel — dossier generator for the make.fun card-game entry.
 // The playable game lives in game/index.html; this module describes it.
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 export const game = {
   title: "Ember Duel",
   genre: "single-player pocket card duel against a telegraphed rival",
@@ -32,5 +34,12 @@ export function dossier(): string {
 }
 
 if (import.meta.main) {
-  console.log(dossier());
+  const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const here = new URL(".", import.meta.url).pathname;
+  mkdirSync(out, { recursive: true });
+  cpSync(join(here, "game"), join(out, "game"), { recursive: true });
+  cpSync(join(here, "screenshots"), join(out, "screenshots"), { recursive: true });
+  const manifest = { ...game, play: "game/index.html", description: dossier() };
+  writeFileSync(join(out, "dossier.json"), JSON.stringify(manifest, null, 2) + "\n");
+  console.log(`dossier.json written to ${out}`);
 }
