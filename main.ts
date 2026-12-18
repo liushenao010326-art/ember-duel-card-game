@@ -21,6 +21,7 @@ function list(dir: string, prefix = ''): { path: string; bytes: number }[] {
   });
 }
 
+// Manifest describing the entry for the make.fun dossier.
 const dossier = {
   title: 'Ember Duel',
   kind: 'card game',
